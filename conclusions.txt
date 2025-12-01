@@ -1,0 +1,36 @@
+# Conclusiones y Hallazgos del Ejercicio de Automatización
+
+## Introducción
+Como parte del ejercicio de QA Automation, he implementado una suite de pruebas automatizadas para la API de PetStore utilizando Karate DSL. 
+El objetivo fue validar el ciclo de vida completo de una mascota en la tienda, desde su creación hasta su actualización y búsqueda.
+
+## Estructura del Proyecto y Buenas Prácticas
+Para este ejercicio, decidí utilizar **Maven** como gestor de dependencias y **Karate DSL** como framework de pruebas. 
+Esta elección se basó en varias buenas prácticas y principios de ingeniería de software:
+
+1.  **Estructura Estándar**: Adopté la estructura de directorios estándar de Maven (`src/test/java`). Esto facilita que cualquier otro desarrollador o QA entienda la ubicación de los archivos y pueda reproducir el proyecto sin configuraciones complejas.
+2.  **Configuración Centralizada**: Utilicé `karate-config.js` para definir variables globales como la `baseUrl`. Esto permite cambiar el entorno de pruebas (dev, qa, prod) fácilmente sin tocar el código de los tests.
+3.  **Independencia de Datos**: Implementé la generación de datos dinámicos (IDs aleatorios y nombres únicos como `Doggie_14745`) en el paso `Background`. Esto es crucial para asegurar que las pruebas sean **repetibles** y no fallen por conflictos de datos si se ejecutan múltiples veces o en paralelo.
+4.  **Escenarios End-to-End (E2E)**: Diseñé un escenario que simula un flujo real de usuario. En lugar de pruebas aisladas, encadené las operaciones (Crear -> Consultar -> Actualizar -> Buscar) pasando datos de un paso a otro. Esto valida no solo los endpoints individuales, sino la integridad de los datos a través del sistema.
+5.  **Validaciones Robustas**: No me limité a verificar el código de estado 200. Incluí aserciones (`match`) para validar que el cuerpo de la respuesta coincida exactamente con lo esperado (nombres, IDs, estatus), garantizando la corrección funcional.
+
+## Hallazgos de la Ejecución
+Tras ejecutar las pruebas mediante el comando `mvn test`, he analizado el reporte generado (`target/karate-reports/karate-summary.html`) y presento los siguientes hallazgos:
+
+1.  **Estabilidad Funcional**: El escenario "Full lifecycle of a pet" pasó exitosamente (1 de 1 escenarios). La API respondió correctamente a todas las operaciones CRUD solicitadas.
+2.  **Persistencia de Datos**:
+    -   Al crear la mascota (POST), la API devolvió correctamente el ID generado y los datos enviados.
+    -   La consulta inmediata por ID (GET) confirmó que los datos se persistieron correctamente en la base de datos del servicio.
+3.  **Actualización Efectiva**: La operación PUT actualizó correctamente el nombre y el estatus a "sold". La respuesta reflejó estos cambios inmediatamente.
+4.  **Búsqueda y Filtrado**: El endpoint de búsqueda por estatus (`findByStatus`) retornó una lista extensa de mascotas. Utilizando las capacidades de filtrado de Karate (`match response contains deep`), pude verificar que nuestra mascota específica (ID 14745) estaba presente en esa lista con el estatus correcto, validando la integridad de la búsqueda.
+5.  **Performance**: Los tiempos de respuesta observados fueron adecuados para un entorno de pruebas públicas:
+    -   Creación (POST): ~608ms
+    -   Consulta (GET): ~310ms
+    -   Actualización (PUT): ~305ms
+    -   Búsqueda (GET List): ~403ms
+    Todos los tiempos estuvieron por debajo de 1 segundo, lo cual es un indicador positivo de latencia.
+
+## Conclusión
+El ejercicio demuestra que la API de PetStore es funcional para el flujo crítico de gestión de mascotas. 
+La implementación de pruebas automatizadas con Karate permitió verificar de manera rápida y confiable la integración entre los diferentes endpoints. 
+La arquitectura del proyecto es escalable, permitiendo añadir fácilmente más escenarios o integrar estas pruebas en un pipeline de CI/CD (como Jenkins o GitHub Actions) gracias al uso de Maven.

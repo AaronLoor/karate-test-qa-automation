@@ -1,0 +1,36 @@
+# ====================================
+# Maven / Build (Donde se generan los reportes de Karate)
+# ====================================
+target/
+*.log
+
+# ====================================
+# IntelliJ IDEA (Archivos de configuración de tu editor)
+# ====================================
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# ====================================
+# Eclipse / VS Code (Por si usas otros editores en el futuro)
+# ====================================
+.classpath
+.project
+.settings/
+.vscode/
+bin/
+
+# ====================================
+# Sistema Operativo
+# ====================================
+.DS_Store
+Thumbs.db
+
+# ====================================
+# Karate DSL Específicos
+# ====================================
+# A veces Karate genera logs en la raíz si falla algo grave
+karate.log
+karate-summary-json.txt

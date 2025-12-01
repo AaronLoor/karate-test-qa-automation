@@ -1,0 +1,11 @@
+package examples.petstore;
+
+import com.intuit.karate.junit5.Karate;
+
+class PetStoreTest {
+    
+    @Karate.Test
+    Karate testPetStore() {
+        return Karate.run("petstore").relativeTo(getClass());
+    }    
+}
